@@ -6,6 +6,8 @@ import (
 	"strings"
 
 	"github.com/go-stack/stack"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 // Tracer provides a stack trace
@@ -74,7 +76,6 @@ func Wrap(err error) TracerError {
 	if nil == err {
 		return nil
 	}
-
 	tracerError, ok := err.(TracerError)
 	if !ok {
 		return &wrapErrorTracer{
@@ -99,4 +100,22 @@ func Is(err, target error) bool {
 
 func As(err error, target any) bool {
 	return errors.As(err, target)
+}
+
+// GetBase [error] of the passed [error]
+func GetBase(err error) error {
+	if nil == err {
+		return nil
+	}
+	tracerError, ok := err.(taggedError)
+	if !ok {
+		return err
+	}
+	// this must be second as taggedError will translate to a
+	// status
+	s, ok := status.FromError(err)
+	if ok && s.Code() != codes.Unknown {
+		return s.Err()
+	}
+	return tracerError.err
 }

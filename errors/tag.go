@@ -22,8 +22,9 @@ type TaggedError interface {
 	Tag() string
 	// Code for this error
 	Code() codes.Code
-	// Status representation of this error
-	Status() *status.Status
+	// GRPCStatus representation of this error
+	// DO NOT REMOVE OR RENAME THIS IS REQUIRED FOR status.Status.FromError
+	GRPCStatus() *status.Status
 }
 
 // TagStatus by recomposing its error and return as a [TaggedError]
@@ -41,6 +42,7 @@ func TagStatus(tag string, base *status.Status) TaggedError {
 		baseError = "<empty>"
 	}
 	return &taggedError{
+		err: base.Err(),
 		tag: tag,
 		status: status.Newf(base.Code(),
 			"[%s]: %s", tag, baseError),
@@ -71,6 +73,7 @@ func TagAndCode(tag string, code codes.Code, base error) TaggedError {
 		return nil
 	}
 	return &taggedError{
+		err: base,
 		status: status.Newf(code,
 			"[%s]: %s", tag, base.Error()),
 		tag: tag,

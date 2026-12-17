@@ -6,6 +6,7 @@ import (
 )
 
 type taggedError struct {
+	err    error
 	status *status.Status
 	tag    string
 }
@@ -22,13 +23,14 @@ func (e taggedError) Code() codes.Code {
 	return e.status.Code()
 }
 
-func (e taggedError) Status() *status.Status {
+func (e taggedError) GRPCStatus() *status.Status {
 	return e.status
 }
 
 // NewTaggedError creates a new tagged error.
 func NewTaggedError(tag string, err error) TaggedError {
 	return taggedError{
+		err:    err,
 		status: status.Convert(err),
 		tag:    tag,
 	}

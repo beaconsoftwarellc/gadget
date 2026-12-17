@@ -55,7 +55,7 @@ func TestTagStatus(t *testing.T) {
 					return
 				}
 			}
-			gotStatus := got.Status()
+			gotStatus := got.GRPCStatus()
 			if gotStatus.Code() != tt.wantCode {
 				t.Fatalf("Code() = %v, want %v", gotStatus.Code(), tt.wantCode)
 			}
