@@ -14,15 +14,15 @@ func (e taggedError) Error() string {
 	return e.status.Message()
 }
 
-func (e taggedError) GetTag() string {
+func (e taggedError) Tag() string {
 	return e.tag
 }
 
-func (e taggedError) GetCode() codes.Code {
+func (e taggedError) Code() codes.Code {
 	return e.status.Code()
 }
 
-func (e taggedError) GetStatus() *status.Status {
+func (e taggedError) Status() *status.Status {
 	return e.status
 }
 

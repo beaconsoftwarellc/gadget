@@ -11,19 +11,19 @@ import (
 // status error
 type HasCode interface {
 	error
-	// GetCode for this error
-	GetCode() codes.Code
+	// Code for this error
+	Code() codes.Code
 }
 
 // TaggedError is an error that has been tagged with a status.Status
 type TaggedError interface {
 	error
-	// GetTag for this error
-	GetTag() string
-	// GetCode for this error
-	GetCode() codes.Code
-	// GetStatus representation of this error
-	GetStatus() *status.Status
+	// Tag for this error
+	Tag() string
+	// Code for this error
+	Code() codes.Code
+	// Status representation of this error
+	Status() *status.Status
 }
 
 // TagStatus by recomposing its error and return as a [TaggedError]
@@ -50,8 +50,7 @@ func TagStatus(tag string, base *status.Status) TaggedError {
 // Tag the passed error
 func Tag(tag string, base error) TaggedError {
 	var (
-		taggedErr TaggedError
-		hasCode   HasCode
+		hasCode HasCode
 	)
 	if base == nil {
 		return nil
@@ -61,10 +60,7 @@ func Tag(tag string, base error) TaggedError {
 		return TagStatus(tag, st)
 	}
 	if errors.As(base, &hasCode) {
-		return TagAndCode(tag, hasCode.GetCode(), base)
-	}
-	if errors.As(base, &taggedErr) {
-		return TagAndCode(tag, taggedErr.GetCode(), taggedErr)
+		return TagAndCode(tag, hasCode.Code(), base)
 	}
 	return TagAndCode(tag, codes.Unknown, base)
 }
