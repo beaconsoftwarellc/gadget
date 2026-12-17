@@ -11,7 +11,7 @@ import (
 // ensuring the error is expected
 type ErrTesting string
 
-func (e ErrTesting) GetCode() codes.Code {
+func (e ErrTesting) Code() codes.Code {
 	return codes.Unknown
 }
 
@@ -23,7 +23,7 @@ func (e ErrTesting) Error() string {
 // but requires a value.
 type ErrParameterRequired string
 
-func (e ErrParameterRequired) GetCode() codes.Code {
+func (e ErrParameterRequired) Code() codes.Code {
 	return codes.InvalidArgument
 }
 
@@ -35,7 +35,7 @@ func (e ErrParameterRequired) Error() string {
 // that requires superuser privileges.
 type ErrRequiresSuperUser string
 
-func (e ErrRequiresSuperUser) GetCode() codes.Code {
+func (e ErrRequiresSuperUser) Code() codes.Code {
 	return codes.PermissionDenied
 }
 
@@ -47,7 +47,7 @@ func (e ErrRequiresSuperUser) Error() string {
 // given identifier.
 type ErrNotFound string
 
-func (e ErrNotFound) GetCode() codes.Code {
+func (e ErrNotFound) Code() codes.Code {
 	return codes.NotFound
 }
 
@@ -58,7 +58,7 @@ func (e ErrNotFound) Error() string {
 // ErrInvalidArgument value for the expected functionality.
 type ErrInvalidArgument string
 
-func (e ErrInvalidArgument) GetCode() codes.Code {
+func (e ErrInvalidArgument) Code() codes.Code {
 	return codes.InvalidArgument
 }
 
@@ -69,7 +69,7 @@ func (e ErrInvalidArgument) Error() string {
 // ErrNotImplemented for a feature that is not implemented.
 type ErrNotImplemented string
 
-func (e ErrNotImplemented) GetCode() codes.Code {
+func (e ErrNotImplemented) Code() codes.Code {
 	return codes.Unimplemented
 }
 
@@ -82,7 +82,7 @@ type ErrUnauthorized struct {
 	Target string
 }
 
-func (e ErrUnauthorized) GetCode() codes.Code {
+func (e ErrUnauthorized) Code() codes.Code {
 	return codes.PermissionDenied
 }
 
