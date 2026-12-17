@@ -107,9 +107,9 @@ func GetBase(err error) error {
 	if nil == err {
 		return nil
 	}
-	tracerError, ok := err.(taggedError)
-	if !ok {
-		return err
+	tagged, ok := err.(*taggedError)
+	if ok {
+		return tagged.err
 	}
 	// this must be second as taggedError will translate to a
 	// status
@@ -117,5 +117,5 @@ func GetBase(err error) error {
 	if ok && s.Code() != codes.Unknown {
 		return s.Err()
 	}
-	return tracerError.err
+	return err
 }
