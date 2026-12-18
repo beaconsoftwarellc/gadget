@@ -12,7 +12,7 @@ import (
 // ensuring the error is expected
 type ErrTesting string
 
-func (e ErrTesting) GetCode() codes.Code {
+func (e ErrTesting) Code() codes.Code {
 	return codes.Unknown
 }
 
@@ -21,14 +21,14 @@ func (e ErrTesting) Error() string {
 }
 
 func (e ErrTesting) GRPCStatus() *status.Status {
-	return status.New(e.GetCode(), e.Error())
+	return status.New(e.Code(), e.Error())
 }
 
 // ErrParameterRequired is returned when a required parameter is empty or nil
 // but requires a value.
 type ErrParameterRequired string
 
-func (e ErrParameterRequired) GetCode() codes.Code {
+func (e ErrParameterRequired) Code() codes.Code {
 	return codes.InvalidArgument
 }
 
@@ -37,14 +37,14 @@ func (e ErrParameterRequired) Error() string {
 }
 
 func (e ErrParameterRequired) GRPCStatus() *status.Status {
-	return status.New(e.GetCode(), e.Error())
+	return status.New(e.Code(), e.Error())
 }
 
 // ErrRequiresSuperUser is returned when a user attempts to perform an action
 // that requires superuser privileges.
 type ErrRequiresSuperUser string
 
-func (e ErrRequiresSuperUser) GetCode() codes.Code {
+func (e ErrRequiresSuperUser) Code() codes.Code {
 	return codes.PermissionDenied
 }
 
@@ -53,14 +53,14 @@ func (e ErrRequiresSuperUser) Error() string {
 }
 
 func (e ErrRequiresSuperUser) GRPCStatus() *status.Status {
-	return status.New(e.GetCode(), e.Error())
+	return status.New(e.Code(), e.Error())
 }
 
 // ErrNotFound is returned when a resource does not exist for a
 // given identifier.
 type ErrNotFound string
 
-func (e ErrNotFound) GetCode() codes.Code {
+func (e ErrNotFound) Code() codes.Code {
 	return codes.NotFound
 }
 
@@ -69,13 +69,13 @@ func (e ErrNotFound) Error() string {
 }
 
 func (e ErrNotFound) GRPCStatus() *status.Status {
-	return status.New(e.GetCode(), e.Error())
+	return status.New(e.Code(), e.Error())
 }
 
 // ErrInvalidArgument value for the expected functionality.
 type ErrInvalidArgument string
 
-func (e ErrInvalidArgument) GetCode() codes.Code {
+func (e ErrInvalidArgument) Code() codes.Code {
 	return codes.InvalidArgument
 }
 
@@ -84,13 +84,13 @@ func (e ErrInvalidArgument) Error() string {
 }
 
 func (e ErrInvalidArgument) GRPCStatus() *status.Status {
-	return status.New(e.GetCode(), e.Error())
+	return status.New(e.Code(), e.Error())
 }
 
 // ErrNotImplemented for a feature that is not implemented.
 type ErrNotImplemented string
 
-func (e ErrNotImplemented) GetCode() codes.Code {
+func (e ErrNotImplemented) Code() codes.Code {
 	return codes.Unimplemented
 }
 
@@ -99,7 +99,7 @@ func (e ErrNotImplemented) Error() string {
 }
 
 func (e ErrNotImplemented) GRPCStatus() *status.Status {
-	return status.New(e.GetCode(), e.Error())
+	return status.New(e.Code(), e.Error())
 }
 
 // ErrUnauthorized error for when a user is not authorized to access a resource.
@@ -107,7 +107,7 @@ type ErrUnauthorized struct {
 	Target string
 }
 
-func (e ErrUnauthorized) GetCode() codes.Code {
+func (e ErrUnauthorized) Code() codes.Code {
 	return codes.PermissionDenied
 }
 
@@ -116,7 +116,7 @@ func (e ErrUnauthorized) Error() string {
 }
 
 func (e ErrUnauthorized) GRPCStatus() *status.Status {
-	return status.New(e.GetCode(), e.Error())
+	return status.New(e.Code(), e.Error())
 }
 
 // NewErrUnauthorized creates a new ErrUnauthorized error with the given message.

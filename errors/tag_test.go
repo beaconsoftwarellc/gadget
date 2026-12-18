@@ -50,7 +50,7 @@ func TestTagStatus(t *testing.T) {
 			got := TagStatus(tt.tag, tt.base)
 			if tt.wantCode == codes.OK {
 				if got != nil {
-					t.Fatalf("Code() = %s, want <nil>", got.GRPCStatus().Code())
+					t.Fatalf("Code() = %s, want <nil>", got.Code())
 				} else {
 					return
 				}

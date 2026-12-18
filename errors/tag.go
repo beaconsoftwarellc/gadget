@@ -1,6 +1,8 @@
 package errors
 
 import (
+	"errors"
+
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -9,28 +11,20 @@ import (
 // status error
 type HasCode interface {
 	error
-	// GetCode for this error
-	GetCode() codes.Code
+	// Code for this error
+	Code() codes.Code
 }
 
 // TaggedError is an error that has been tagged with a status.Status
 type TaggedError interface {
 	error
-	// GRPCStatus for this error
+	// Tag for this error
+	Tag() string
+	// Code for this error
+	Code() codes.Code
+	// GRPCStatus representation of this error
+	// DO NOT REMOVE OR RENAME THIS IS REQUIRED FOR status.Status.FromError
 	GRPCStatus() *status.Status
-}
-
-type taggedError struct {
-	*status.Status
-	err error
-}
-
-func (e taggedError) Error() string {
-	return e.Status.Err().Error()
-}
-
-func (e taggedError) GRPCStatus() *status.Status {
-	return e.Status
 }
 
 // TagStatus by recomposing its error and return as a [TaggedError]
@@ -48,18 +42,29 @@ func TagStatus(tag string, base *status.Status) TaggedError {
 		baseError = "<empty>"
 	}
 	return &taggedError{
-		Status: status.Newf(base.Code(),
+		err: base.Err(),
+		tag: tag,
+		status: status.Newf(base.Code(),
 			"[%s]: %s", tag, baseError),
-		err: err,
 	}
 }
 
 // Tag the passed error
-func Tag(tag string, base HasCode) TaggedError {
+func Tag(tag string, base error) TaggedError {
+	var (
+		hasCode HasCode
+	)
 	if base == nil {
 		return nil
 	}
-	return TagAndCode(tag, base.GetCode(), base)
+	st, ok := status.FromError(base)
+	if st.Code() != codes.Unknown && ok {
+		return TagStatus(tag, st)
+	}
+	if errors.As(base, &hasCode) {
+		return TagAndCode(tag, hasCode.Code(), base)
+	}
+	return TagAndCode(tag, codes.Unknown, base)
 }
 
 // TagAndCode the passed error
@@ -68,24 +73,9 @@ func TagAndCode(tag string, code codes.Code, base error) TaggedError {
 		return nil
 	}
 	return &taggedError{
-		Status: status.Newf(code,
-			"[%s]: %s", tag, base.Error()),
 		err: base,
+		status: status.Newf(code,
+			"[%s]: %s", tag, base.Error()),
+		tag: tag,
 	}
-}
-
-// GetBase returns the original error from the passed tagged error
-func GetBase(err error) error {
-	if err == nil {
-		return nil
-	}
-	if tagged, ok := err.(*taggedError); ok {
-		return tagged.err
-	}
-	// status does not preserve the original error, but
-	// better than nothing
-	if _status, ok := status.FromError(err); !ok {
-		return _status.Err()
-	}
-	return err
 }
