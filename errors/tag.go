@@ -57,12 +57,15 @@ func Tag(tag string, base error) TaggedError {
 	if base == nil {
 		return nil
 	}
+	if errors.As(base, &hasCode) {
+		return TagAndCode(tag, hasCode.Code(), base)
+	}
+	// status does not implement error so could
+	// not be passed to this method. It can only be something
+	// that is 'status' like e.g. has GRPCStatus
 	st, ok := status.FromError(base)
 	if st.Code() != codes.Unknown && ok {
 		return TagStatus(tag, st)
-	}
-	if errors.As(base, &hasCode) {
-		return TagAndCode(tag, hasCode.Code(), base)
 	}
 	return TagAndCode(tag, codes.Unknown, base)
 }
